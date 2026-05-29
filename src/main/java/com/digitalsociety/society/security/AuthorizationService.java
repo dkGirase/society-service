@@ -75,4 +75,34 @@ public class AuthorizationService {
         // SOCIETY_ADMIN, OWNER, TENANT, SECURITY_GUARD — all scoped to their own society
         return societyId.equals(user.getSocietyId());
     }
+
+    // ── Parking authorization methods ────────────────────────────────────
+
+    public boolean canCreateParking(Long societyId) {
+        SocietyUserPrincipal user = getCurrentUser();
+        if (user.getRole() == Role.SUPER_ADMIN) return true;
+        if (user.getRole() == Role.SOCIETY_ADMIN) return societyId.equals(user.getSocietyId());
+        return false;  // OWNER, TENANT, SECURITY_GUARD cannot create
+    }
+
+    public boolean canUpdateParking(Long societyId) {
+        SocietyUserPrincipal user = getCurrentUser();
+        if (user.getRole() == Role.SUPER_ADMIN) return true;
+        if (user.getRole() == Role.SOCIETY_ADMIN) return societyId.equals(user.getSocietyId());
+        return false;
+    }
+
+    public boolean canDeleteParking(Long societyId) {
+        SocietyUserPrincipal user = getCurrentUser();
+        if (user.getRole() == Role.SUPER_ADMIN) return true;
+        if (user.getRole() == Role.SOCIETY_ADMIN) return societyId.equals(user.getSocietyId());
+        return false;
+    }
+
+    public boolean canReadParkingInSociety(Long societyId) {
+        SocietyUserPrincipal user = getCurrentUser();
+        if (user.getRole() == Role.SUPER_ADMIN) return true;
+        // SOCIETY_ADMIN, SECURITY_GUARD, OWNER, TENANT — all scoped to own society
+        return societyId.equals(user.getSocietyId());
+    }
 }

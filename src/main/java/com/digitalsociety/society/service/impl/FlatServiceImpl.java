@@ -96,7 +96,6 @@ public class FlatServiceImpl implements FlatService {
     }
 
     @Override
-    @Cacheable(value = "flats", key = "#flatId")
     public FlatResponse getFlatById(Long flatId) {
         Flat flat = flatRepository.findById(flatId)
                 .orElseThrow(() -> new FlatNotFoundException(flatId));
@@ -156,20 +155,23 @@ public class FlatServiceImpl implements FlatService {
                 .build();
     }
 
+    // ✅ After — proper scoping per role
     @Override
     @Cacheable(value = "flats_by_society", key = "#societyId + '_page_' + #page + '_size_' + #size")
     public PagedResponse<FlatResponse> getFlatsBySociety(Long societyId, int page, int size) {
         SocietyUserPrincipal currentUser = authorizationService.getCurrentUser();
         Role role = currentUser.getRole();
 
-        // OWNER / TENANT: not allowed to list all — use GET /flats/{id} instead
-        if (role == Role.OWNER || role == Role.TENANT) {
-            throw new AccessDeniedException(
-                    "OWNER and TENANT cannot list all flats. Use GET /api/v1/flats/{flatId} for your own flat.");
-        }
-
-        if (!authorizationService.canReadFlats(societyId)) {
-            throw new AccessDeniedException("You can only view flats in your own society");
+        if (role == Role.SUPER_ADMIN) {
+            // ✅ SUPER_ADMIN: can get any society's flats
+        } else if (role == Role.SOCIETY_ADMIN || role == Role.SECURITY_GUARD) {
+            // ✅ SOCIETY_ADMIN / SECURITY_GUARD: only their own society
+            if (!societyId.equals(currentUser.getSocietyId())) {
+                throw new AccessDeniedException("You can only view flats of your own society");
+            }
+        } else {
+            // ❌ OWNER, TENANT, and any other role — blocked entirely
+            throw new AccessDeniedException("You do not have permission to list flats");
         }
 
         Page<Flat> flatPage = flatRepository.findAllBySocietyId(

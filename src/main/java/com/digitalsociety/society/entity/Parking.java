@@ -23,10 +23,10 @@ public class Parking {
     @JoinColumn(name = "flat_id", nullable = false)
     private Flat flat;
 
-    @Column(name = "parking_number", unique = true, nullable = false, length = 20)
+    @Column(name = "parking_number", nullable = false, length = 20)
     private String parkingNumber;
 
-    @Column(name = "vehicle_number", length = 20)
+    @Column(name = "vehicle_number",unique = true, length = 20)
     private String vehicleNumber;
 
     @CreationTimestamp

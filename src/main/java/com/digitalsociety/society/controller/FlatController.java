@@ -61,7 +61,7 @@ public class FlatController {
     }
 
     @GetMapping("/society/{societyId}")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'SOCIETY_ADMIN', 'SECURITY_GUARD')")
     public ResponseEntity<ApiResponse<PagedResponse<FlatResponse>>> getFlatsBySociety(
             @PathVariable Long societyId,
             @RequestParam(defaultValue = "0") int page,

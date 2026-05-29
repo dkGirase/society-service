@@ -31,6 +31,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/societies").hasRole("SUPER_ADMIN")
                         .requestMatchers(HttpMethod.POST,   "/api/v1/flats").hasAnyRole("SUPER_ADMIN", "SOCIETY_ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/flats/**").hasAnyRole("SUPER_ADMIN", "SOCIETY_ADMIN")
+                        .requestMatchers(HttpMethod.POST,   "/api/v1/parking").hasAnyRole("SUPER_ADMIN", "SOCIETY_ADMIN")
+                        .requestMatchers(HttpMethod.PUT,    "/api/v1/parking/**").hasAnyRole("SUPER_ADMIN", "SOCIETY_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/parking/**").hasAnyRole("SUPER_ADMIN", "SOCIETY_ADMIN")
+                        .requestMatchers(HttpMethod.GET,    "/api/v1/parking").hasRole("SUPER_ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
